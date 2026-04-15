@@ -1,0 +1,708 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.4">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+    p.p3 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Hiragino Sans'}
+    span.s1 {font: 12.0px Helvetica}
+    span.s2 {font: 12.0px 'Hiragino Sans'}
+    span.s3 {font: 12.0px 'Apple Color Emoji'}
+  </style>
+</head>
+<body>
+<p class="p1">import React, { useState, useMemo, useRef, useEffect } from 'react';</p>
+<p class="p1">import {<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">  </span>Search,<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">  </span>Plus,<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">  </span>Layout,<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">  </span>FileText,<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">  </span>Monitor,<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">  </span>ImageIcon,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>X,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>ChevronRight,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Calendar,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Tag,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Upload,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>FolderOpen,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>ChevronDown,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>ChevronUp,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>GripVertical,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Download,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Edit2,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Check,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>RefreshCw,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Filter,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Sparkles,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>MessageSquare,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Volume2,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Trash2,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>PlusCircle</p>
+<p class="p1">} from 'lucide-react';</p>
+<p class="p2"><br></p>
+<p class="p1">// Gemini API Key</p>
+<p class="p1">const apiKey = "";</p>
+<p class="p2"><br></p>
+<p class="p3"><span class="s1">// </span>ツール名のプリセットリスト</p>
+<p class="p1">const TOOL_NAME_OPTIONS = [</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"<span class="s2">ポスター</span>",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"<span class="s2">紹介カード</span>",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"T<span class="s2">字</span>POP",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"<span class="s2">スイング</span>POP",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"<span class="s2">ポスター設置</span>POP",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"<span class="s2">サイネージ</span>",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"<span class="s2">会員チラシ</span>",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"<span class="s2">ロッカー</span>POP",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"LP<span class="s2">（</span>FV<span class="s2">）</span>",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"<span class="s2">バナー</span>",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"Web<span class="s2">接客バナー</span>",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"Instagram<span class="s2">画像</span>",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"<span class="s2">配信バナー</span>",</p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">  </span>"</span>会員証バナー<span class="s1">",</span></p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">  </span>"</span>その他（自由入力）<span class="s1">"</span></p>
+<p class="p1">];</p>
+<p class="p2"><br></p>
+<p class="p1">const App = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const fileInputRef = useRef(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const replaceFileInputRef = useRef(null);</p>
+<p class="p2"><span class="Apple-converted-space">  </span></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// --- States ---</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [campaigns, setCampaigns] = useState([</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>id: "c1",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>title: "2026<span class="s2">年</span>4-6<span class="s2">月キャンペーン</span>",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>date: "2026-02",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>tools: [</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">          </span>id: "t1",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>toolType: "DTP",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>toolName: "<span class="s2">ポスター</span>",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>imageUrl: "https://images.unsplash.com/photo-1586717791821-3f44a563eb4c?q=80&amp;w=1000",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>description: "<span class="s2">感謝をテーマにしたメインビジュアル。特典はオリジナル</span>SUKALA<span class="s2">日傘。</span>"</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>]</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>]);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [searchTerm, setSearchTerm] = useState("");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [isAddModalOpen, setIsAddModalOpen] = useState(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [expandedCampaignIds, setExpandedCampaignIds] = useState(["c1"]);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [selectedTool, setSelectedTool] = useState(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [draggedCampaignIndex, setDraggedCampaignIndex] = useState(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [editingCampaignId, setEditingCampaignId] = useState(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [editingToolId, setEditingToolId] = useState(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [tempEdit, setTempEdit] = useState({});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [isOtherToolName, setIsOtherToolName] = useState(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [isGeneratingConcept, setIsGeneratingConcept] = useState(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [isAnalyzing, setIsAnalyzing] = useState(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [aiFeedback, setAiFeedback] = useState("");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [isPlayingAudio, setIsPlayingAudio] = useState(false);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [newEntry, setNewEntry] = useState({</p>
+<p class="p1"><span class="Apple-converted-space">    </span>campaignId: "new",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>newCampaignTitle: "",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>newCampaignDate: "",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>toolType: "DTP",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>toolName: TOOL_NAME_OPTIONS[0],</p>
+<p class="p1"><span class="Apple-converted-space">    </span>customToolName: "",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>imageUrl: "",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>description: ""</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// --- Effects ---</p>
+<p class="p1"><span class="Apple-converted-space">  </span>useEffect(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const link = document.createElement('link');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>link.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&amp;display=swap';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>link.rel = 'stylesheet';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.head.appendChild(link);</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.body.style.fontFamily = "'Noto Sans JP', sans-serif";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.body.style.fontWeight = "300";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>return () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.head.removeChild(link);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}, []);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// --- Gemini API Functions ---</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const fetchWithRetry = async (url, options, retries = 5, backoff = 1000) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const response = await fetch(url, options);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return await response.json();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} catch (error) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (retries &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>await new Promise(resolve =&gt; setTimeout(resolve, backoff));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return fetchWithRetry(url, options, retries - 1, backoff * 2);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>throw error;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const generateAIConcept = async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setIsGeneratingConcept(true);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const toolLabel = newEntry.toolName === "<span class="s2">その他（自由入力）</span>" ? newEntry.customToolName : newEntry.toolName;</p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">    </span>const prompt = `${toolLabel}</span>のデザインを制作します。このツールに最適なデザインコンセプト案を<span class="s1">3</span>つ、魅力的なキャッチコピーを添えて箇条書きで提案してください。ターゲットは一般消費者、トーンは親しみやすく。<span class="s1">`;</span></p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const result = await fetchWithRetry(</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">          </span>method: 'POST',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>headers: { 'Content-Type': 'application/json' },</p>
+<p class="p1"><span class="Apple-converted-space">          </span>body: JSON.stringify({</p>
+<p class="p1"><span class="Apple-converted-space">            </span>contents: [{ parts: [{ text: prompt }] }],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>systemInstruction: { parts: [{ text: "<span class="s2">あなたはプロのクリエイティブディレクターです。簡潔でインスピレーションを与える回答をしてください。</span>" }] }</p>
+<p class="p1"><span class="Apple-converted-space">          </span>})</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const text = result.candidates?.[0]?.content?.parts?.[0]?.text;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (text) setNewEntry(prev =&gt; ({ ...prev, description: text }));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} catch (error) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.error(error);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} finally {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setIsGeneratingConcept(false);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const analyzeDesign = async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!selectedTool) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setIsAnalyzing(true);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setAiFeedback("");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const base64Data = selectedTool.imageUrl.split(',')[1] || "";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!base64Data &amp;&amp; !selectedTool.imageUrl.startsWith('http')) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>setIsAnalyzing(false);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const prompt = `<span class="s2">このデザイン（</span>${selectedTool.toolName}<span class="s2">）についてプロの視点でレビューしてください。</span></p>
+<p class="p1"><span class="Apple-converted-space">    </span><span class="s2">制作者の意図</span>: ${selectedTool.description || "<span class="s2">未記入</span>"}</p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">    </span></span>以下の<span class="s1">3</span>点についてアドバイスをください：</p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">    </span>1. </span>視覚的なインパクト</p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">    </span>2. </span>情報の読みやすさ</p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">    </span>3. </span>改善のためのワンポイントアドバイス<span class="s1">`;</span></p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const payload = {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>contents: [{</p>
+<p class="p1"><span class="Apple-converted-space">          </span>role: "user",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>parts: [</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{ text: prompt },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>...(base64Data ? [{ inlineData: { mimeType: "image/png", data: base64Data } }] : [])</p>
+<p class="p1"><span class="Apple-converted-space">          </span>]</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}]</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const result = await fetchWithRetry(</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">          </span>method: 'POST',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>headers: { 'Content-Type': 'application/json' },</p>
+<p class="p1"><span class="Apple-converted-space">          </span>body: JSON.stringify(payload)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const text = result.candidates?.[0]?.content?.parts?.[0]?.text;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setAiFeedback(text || "<span class="s2">分析に失敗しました。</span>");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} catch (error) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.error(error);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setAiFeedback("AI<span class="s2">分析中にエラーが発生しました。</span>");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} finally {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setIsAnalyzing(false);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const speakFeedback = async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!aiFeedback || isPlayingAudio) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setIsPlayingAudio(true);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const result = await fetchWithRetry(</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">          </span>method: 'POST',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>headers: { 'Content-Type': 'application/json' },</p>
+<p class="p1"><span class="Apple-converted-space">          </span>body: JSON.stringify({</p>
+<p class="p1"><span class="Apple-converted-space">            </span>contents: [{ parts: [{ text: `<span class="s2">落ち着いたトーンで読み上げてください：</span>${aiFeedback}` }] }],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>generationConfig: {<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">              </span>responseModalities: ["AUDIO"],</p>
+<p class="p1"><span class="Apple-converted-space">              </span>speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>})</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const audioData = result.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (audioData) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const audioBlob = pcmToWav(audioData, 24000);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const audioUrl = URL.createObjectURL(audioBlob);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const audio = new Audio(audioUrl);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>audio.onended = () =&gt; setIsPlayingAudio(false);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>audio.play();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} catch (error) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.error(error);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setIsPlayingAudio(false);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const pcmToWav = (base64, sampleRate) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const buffer = Uint8Array.from(atob(base64), c =&gt; c.charCodeAt(0)).buffer;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const wavHeader = new ArrayBuffer(44);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const view = new DataView(wavHeader);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const length = buffer.byteLength;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>view.setUint32(0, 0x52494646, false);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>view.setUint32(4, 36 + length, true);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>view.setUint32(8, 0x57415645, false);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>view.setUint32(12, 0x666d7420, false);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>view.setUint16(20, 1, true);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>view.setUint16(22, 1, true);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>view.setUint32(24, sampleRate, true);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>view.setUint32(28, sampleRate * 2, true);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>view.setUint16(32, 2, true);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>view.setUint16(34, 16, true);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>view.setUint32(36, 0x64617461, false);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>view.setUint32(40, length, true);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return new Blob([wavHeader, buffer], { type: 'audio/wav' });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// --- Handlers ---</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const handleImageChange = (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const file = e.target.files[0];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (file) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const reader = new FileReader();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reader.onloadend = () =&gt; setNewEntry(prev =&gt; ({ ...prev, imageUrl: reader.result }));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reader.readAsDataURL(file);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const toggleCampaign = (id) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setExpandedCampaignIds(prev =&gt;<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>prev.includes(id) ? prev.filter(item =&gt; item !== id) : [...prev, id]</p>
+<p class="p1"><span class="Apple-converted-space">    </span>);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">  </span>// </span>特定のキャンペーンを指定して追加モーダルを開く</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const openAddModalWithCampaign = (e, campaignId) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>e.stopPropagation();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setNewEntry(prev =&gt; ({ ...prev, campaignId }));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setIsAddModalOpen(true);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const startEditingCampaign = (e, campaign) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>e.stopPropagation();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setEditingCampaignId(campaign.id);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setTempEdit({ title: campaign.title, date: campaign.date });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const saveCampaignEdit = (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>e.stopPropagation();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setCampaigns(campaigns.map(c =&gt;<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>c.id === editingCampaignId ? { ...c, title: tempEdit.title, date: tempEdit.date } : c</p>
+<p class="p1"><span class="Apple-converted-space">    </span>));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setEditingCampaignId(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const startEditingTool = (e, tool) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (e) e.stopPropagation();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setEditingToolId(tool.id);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const isCustom = !TOOL_NAME_OPTIONS.includes(tool.toolName);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setTempEdit({ ...tool, customToolName: isCustom ? tool.toolName : "" });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setIsOtherToolName(isCustom);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const saveToolEdit = (e, campaignId) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (e) e.stopPropagation();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const finalName = (tempEdit.toolName === "<span class="s2">その他（自由入力）</span>" || isOtherToolName)<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>? tempEdit.customToolName<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>: tempEdit.toolName;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const updatedCampaigns = campaigns.map(c =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (c.id === campaignId) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>...c,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>tools: c.tools.map(t =&gt; t.id === editingToolId ? { ...tempEdit, toolName: finalName } : t)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return c;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setCampaigns(updatedCampaigns);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setEditingToolId(null);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (selectedTool &amp;&amp; selectedTool.id === editingToolId) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setSelectedTool({ ...tempEdit, toolName: finalName, campaignTitle: selectedTool.campaignTitle, campaignId: selectedTool.campaignId });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const deleteTool = (campaignId, toolId) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const updatedCampaigns = campaigns.map(c =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (c.id === campaignId) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return { ...c, tools: c.tools.filter(t =&gt; t.id !== toolId) };</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return c;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setCampaigns(updatedCampaigns);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setSelectedTool(null);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setEditingToolId(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const handleCampaignDragStart = (e, index) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (searchTerm) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setDraggedCampaignIndex(index);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>e.dataTransfer.effectAllowed = "move";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const handleCampaignDrop = (e, targetIndex) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (draggedCampaignIndex === null) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const newCampaigns = [...campaigns];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const [reorderedCampaign] = newCampaigns.splice(draggedCampaignIndex, 1);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>newCampaigns.splice(targetIndex, 0, reorderedCampaign);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setCampaigns(newCampaigns);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setDraggedCampaignIndex(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const handleAddArchive = (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!newEntry.imageUrl) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const finalToolName = newEntry.toolName === "<span class="s2">その他（自由入力）</span>" ? newEntry.customToolName : newEntry.toolName;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const newTool = {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>id: `t_${Date.now()}`,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>toolType: newEntry.toolType,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>toolName: finalToolName || "<span class="s2">未設定ツール</span>",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>imageUrl: newEntry.imageUrl,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>description: newEntry.description</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (newEntry.campaignId === "new") {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const newId = `c_${Date.now()}`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setCampaigns([{ id: newId, title: newEntry.newCampaignTitle, date: newEntry.newCampaignDate, tools: [newTool] }, ...campaigns]);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setExpandedCampaignIds(prev =&gt; [...prev, newId]);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setCampaigns(campaigns.map(c =&gt; c.id === newEntry.campaignId ? { ...c, tools: [...c.tools, newTool] } : c));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setIsAddModalOpen(false);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setNewEntry({ campaignId: "new", newCampaignTitle: "", newCampaignDate: "", toolType: "DTP", toolName: TOOL_NAME_OPTIONS[0], customToolName: "", imageUrl: "", description: "" });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const searchResults = useMemo(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!searchTerm.trim()) return null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const lowerSearch = searchTerm.toLowerCase();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const items = [];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>campaigns.forEach(campaign =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>campaign.tools.forEach(tool =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (tool.toolName.toLowerCase().includes(lowerSearch) || campaign.title.toLowerCase().includes(lowerSearch)) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>items.push({ ...tool, campaignId: campaign.id, campaignTitle: campaign.title });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return items;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}, [campaigns, searchTerm]);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="min-h-screen bg-slate-50 text-slate-900 pb-20 select-none antialiased font-light"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;header className="bg-white border-b sticky top-0 z-10 shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center shadow-lg"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;FolderOpen className="text-white w-5 h-5" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h1 className="text-xl font-medium tracking-tight"&gt;MGM<span class="s2">デザインアーカイブ管理</span>&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button onClick={() =&gt; setIsAddModalOpen(true)} className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-full flex items-center gap-2 transition-all shadow-md active:scale-95"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;Plus className="w-4 h-4" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span className="text-sm font-medium"&gt;<span class="s2">新規キャンペーン</span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;main className="max-w-5xl mx-auto px-4 py-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="relative mb-10"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>type="text"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>placeholder="<span class="s2">ツール名やキャンペーン名で検索</span>..."</p>
+<p class="p1"><span class="Apple-converted-space">            </span>className="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-2xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-lg font-light"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>value={searchTerm}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onChange={(e) =&gt; setSearchTerm(e.target.value)}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>{searchResults ? (</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="space-y-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="flex items-center gap-2 px-2 text-slate-500 font-medium text-sm uppercase tracking-wider"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Filter className="w-4 h-4" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span&gt;<span class="s2">検索結果</span>: {searchResults.length} <span class="s2">件</span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{searchResults.map((tool) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div key={tool.id} className="group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div onClick={() =&gt; { setSelectedTool(tool); setAiFeedback(""); }} className="aspect-square rounded-2xl bg-white overflow-hidden mb-3 ring-1 ring-slate-200 group-hover:ring-indigo-400 shadow-sm cursor-pointer relative border border-slate-100"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;img src={tool.imageUrl} alt={tool.toolName} className="w-full h-full object-cover group-hover:scale-105 transition-transform" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className="px-1 text-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p className="text-xs font-medium text-slate-800 truncate"&gt;{tool.toolName}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p className="text-[10px] text-slate-400 font-light truncate"&gt;{tool.campaignTitle}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>) : (</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="space-y-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{campaigns.map((campaign, index) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>const isExpanded = expandedCampaignIds.includes(campaign.id);</p>
+<p class="p1"><span class="Apple-converted-space">              </span>const isBeingDragged = draggedCampaignIndex === index;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>const firstToolImage = campaign.tools.length &gt; 0 ? campaign.tools[0].imageUrl : null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                  </span>key={campaign.id}<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                  </span>draggable={!editingCampaignId}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>onDragStart={(e) =&gt; handleCampaignDragStart(e, index)}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>onDragOver={(e) =&gt; e.preventDefault()}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>onDrop={(e) =&gt; handleCampaignDrop(e, index)}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>className={`bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden transition-all ${isBeingDragged ? 'opacity-40 scale-[0.98] border-indigo-400' : 'opacity-100'}`}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className={`p-5 flex items-center justify-between transition-colors ${isExpanded ? 'bg-slate-50' : 'hover:bg-slate-50/50'}`}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="flex items-center gap-4 flex-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;div className="cursor-grab active:cursor-grabbing p-1 text-slate-300 hover:text-indigo-400 transition-colors"&gt;&lt;GripVertical className="w-5 h-5" /&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;div className="w-14 h-14 bg-slate-100 rounded-xl overflow-hidden shadow-inner border border-slate-200 flex-shrink-0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{firstToolImage ? (</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;img src={firstToolImage} alt={campaign.title} className="w-full h-full object-cover" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>) : (</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;div className="w-full h-full flex items-center justify-center text-slate-300"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;ImageIcon className="w-6 h-6" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;div className="flex-1 cursor-pointer" onClick={() =&gt; toggleCampaign(campaign.id)}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{editingCampaignId === campaign.id ? (</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;div className="flex items-center gap-2" onClick={e =&gt; e.stopPropagation()}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;input className="px-2 py-1 border rounded text-sm font-medium" value={tempEdit.title} onChange={e =&gt; setTempEdit({...tempEdit, title: e.target.value})} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;button onClick={saveCampaignEdit} className="p-1 text-green-600 bg-green-50 rounded"&gt;&lt;Check className="w-4 h-4" /&gt;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>) : (</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;h2 className="text-lg font-medium text-slate-800 leading-tight"&gt;{campaign.title}&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="flex items-center gap-2 text-slate-500 text-[11px] font-light mt-0.5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;Calendar className="w-3 h-3" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;span&gt;{campaign.date}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;span className="text-slate-300"&gt;•&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;span&gt;{campaign.tools.length} <span class="s2">ツール</span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="flex items-center gap-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                       </span>&lt;button<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                        </span>onClick={(e) =&gt; openAddModalWithCampaign(e, campaign.id)}<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                        </span>title="<span class="s2">このキャンペーンにツールを追加</span>"</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>className="p-2 text-indigo-600 hover:bg-white rounded-xl transition-all flex items-center gap-1 group"</p>
+<p class="p1"><span class="Apple-converted-space">                       </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                         </span>&lt;PlusCircle className="w-5 h-5 group-hover:scale-110 transition-transform" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                         </span>&lt;span className="text-[11px] font-medium hidden sm:inline"&gt;<span class="s2">追加</span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                       </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                       </span>&lt;button onClick={(e) =&gt; startEditingCampaign(e, campaign)} className="p-2 text-slate-300 hover:text-indigo-600 hover:bg-white rounded-xl transition-all"&gt;&lt;Edit2 className="w-4 h-4" /&gt;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                       </span>&lt;button onClick={() =&gt; toggleCampaign(campaign.id)} className="p-2 text-slate-400"&gt;{isExpanded ? &lt;ChevronUp /&gt; : &lt;ChevronDown /&gt;}&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>{isExpanded &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="p-6 pt-0 border-t border-slate-100"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 pt-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{campaign.tools.map((tool) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;div key={tool.id} className="group relative transition-all"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div onClick={() =&gt; { setSelectedTool({ ...tool, campaignTitle: campaign.title, campaignId: campaign.id }); setAiFeedback(""); }} className="aspect-square rounded-2xl bg-slate-100 overflow-hidden mb-2 ring-1 ring-slate-200 group-hover:ring-indigo-400 cursor-pointer border border-transparent shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                              </span>&lt;img src={tool.imageUrl} alt={tool.toolName} className="w-full h-full object-cover group-hover:scale-105 transition-transform" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;p className="text-[11px] font-medium text-slate-700 truncate text-center px-1"&gt;{tool.toolName}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{/* <span class="s2">ツールリスト内にも追加ボタンを配置</span> */}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                          </span>onClick={(e) =&gt; openAddModalWithCampaign(e, campaign.id)}</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>className="aspect-square rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-indigo-50 hover:border-indigo-200 transition-all text-slate-400 hover:text-indigo-600"</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;Plus className="w-6 h-6" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;span className="text-[10px] font-medium"&gt;<span class="s2">ツール追加</span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>})}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/main&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{/* Detail Modal */}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{selectedTool &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="bg-white w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row min-h-[500px] max-h-[90vh]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="md:w-1/2 bg-slate-100 relative group/hero overflow-hidden h-80 md:h-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;img src={editingToolId === selectedTool.id ? tempEdit.imageUrl : selectedTool.imageUrl} className="w-full h-full object-contain p-8" alt={selectedTool.toolName} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{editingToolId === selectedTool.id &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="absolute inset-0 bg-indigo-600/10 backdrop-blur-[2px] flex flex-col items-center justify-center cursor-pointer" onClick={() =&gt; replaceFileInputRef.current?.click()}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;RefreshCw className="w-8 h-8 text-indigo-600 mb-2" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;p className="text-indigo-700 font-medium bg-white px-4 py-1.5 rounded-full text-sm"&gt;<span class="s2">写真変更</span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input type="file" accept="image/*" ref={replaceFileInputRef} className="hidden" onChange={(e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>const file = e.target.files[0];</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>if (file) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const reader = new FileReader();</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>reader.onloadend = () =&gt; setTempEdit(prev =&gt; ({ ...prev, imageUrl: reader.result }));</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>reader.readAsDataURL(file);</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="md:w-1/2 p-8 overflow-y-auto bg-white flex flex-col"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">               </span>&lt;div className="flex justify-between items-start mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className="space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span className={`text-[10px] font-medium px-2 py-1 rounded-full ${selectedTool.toolType === 'DTP' ? 'bg-orange-100 text-orange-600' : 'bg-blue-100 text-blue-600'}`}&gt;{selectedTool.toolType} Tool&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h2 className="text-2xl font-light text-slate-900 flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>{editingToolId === selectedTool.id ? (</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;select className="px-2 py-1 border rounded text-lg font-medium" value={tempEdit.toolName} onChange={e =&gt; setTempEdit({...tempEdit, toolName: e.target.value})}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>{TOOL_NAME_OPTIONS.map(opt =&gt; &lt;option key={opt} value={opt}&gt;{opt}&lt;/option&gt;)}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>) : selectedTool.toolName}</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;button onClick={(e) =&gt; startEditingTool(e, selectedTool)} className="text-slate-300 hover:text-indigo-600 transition-colors"&gt;&lt;Edit2 className="w-4 h-4" /&gt;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;button onClick={() =&gt; {setSelectedTool(null); setEditingToolId(null); setAiFeedback("");}} className="p-2 hover:bg-slate-100 rounded-full transition-colors"&gt;&lt;X className="text-slate-400" /&gt;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">               </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">               </span>&lt;div className="space-y-6 flex-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                 </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>&lt;label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest block mb-1"&gt;Campaign&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>&lt;p className="text-slate-700 font-medium"&gt;{selectedTool.campaignTitle}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                 </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                 </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>&lt;label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest block mb-1"&gt;Notes&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>{editingToolId === selectedTool.id ? (</p>
+<p class="p1"><span class="Apple-converted-space">                     </span>&lt;textarea className="w-full p-3 border border-indigo-300 rounded-xl text-sm h-24 font-light" value={tempEdit.description} onChange={e =&gt; setTempEdit({...tempEdit, description: e.target.value})} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>) : (</p>
+<p class="p1"><span class="Apple-converted-space">                     </span>&lt;p className="text-slate-600 text-sm leading-relaxed font-light"&gt;{selectedTool.description || "<span class="s2">メモなし</span>"}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                 </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                 </span>&lt;div className="p-5 bg-indigo-50/50 rounded-2xl border border-indigo-100 space-y-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="flex items-center justify-between"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="flex items-center gap-2 text-indigo-700"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;Sparkles className="w-4 h-4" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;span className="text-xs font-medium uppercase tracking-wider"&gt;<span class="s3">✨</span> AI Design Analysis&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{aiFeedback &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;button<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                            </span>onClick={speakFeedback}</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>disabled={isPlayingAudio}</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>className={`p-2 rounded-lg transition-colors ${isPlayingAudio ? 'bg-indigo-200 text-indigo-400' : 'bg-white text-indigo-600 hover:bg-indigo-600 hover:text-white shadow-sm'}`}</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;Volume2 className={`w-4 h-4 ${isPlayingAudio ? 'animate-pulse' : ''}`} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{!aiFeedback ? (</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;button<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                            </span>onClick={analyzeDesign}</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>disabled={isAnalyzing}</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>className="w-full py-3 bg-white border border-indigo-200 rounded-xl text-sm font-medium text-indigo-600 flex items-center justify-center gap-2 hover:bg-indigo-600 hover:text-white transition-all shadow-sm"</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>{isAnalyzing ? &lt;RefreshCw className="w-4 h-4 animate-spin" /&gt; : &lt;MessageSquare className="w-4 h-4" /&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>{isAnalyzing ? "<span class="s2">分析中</span>..." : "AI<span class="s2">にフィードバックをもらう</span> <span class="s3">✨</span>"}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>) : (</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="bg-white p-4 rounded-xl border border-indigo-100 text-xs text-slate-700 leading-relaxed font-light whitespace-pre-wrap max-h-48 overflow-y-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>{aiFeedback}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                 </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                 </span>&lt;div className="pt-4 mt-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>{editingToolId === selectedTool.id ? (</p>
+<p class="p1"><span class="Apple-converted-space">                     </span>&lt;button onClick={() =&gt; saveToolEdit(null, selectedTool.campaignId)} className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-medium hover:bg-indigo-700 transition-colors"&gt;<span class="s2">変更を保存</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>) : (</p>
+<p class="p1"><span class="Apple-converted-space">                     </span>&lt;div className="flex gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                       </span>&lt;button className="flex-1 bg-slate-900 text-white py-4 rounded-2xl font-medium flex items-center justify-center gap-2 hover:bg-slate-800 transition-colors"&gt;&lt;Download className="w-4 h-4" /&gt; <span class="s2">ダウンロード</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                       </span>&lt;button onClick={() =&gt; { if (window.confirm("<span class="s2">このツールを削除しますか？</span>")) { deleteTool(selectedTool.campaignId, selectedTool.id); } }} className="w-14 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center hover:bg-rose-100 transition-colors"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                         </span>&lt;Trash2 className="w-5 h-5" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                       </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                 </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">               </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{/* Add Modal */}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{isAddModalOpen &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="bg-white w-full max-w-xl rounded-3xl shadow-2xl p-8 max-h-[95vh] overflow-y-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="flex items-center justify-between mb-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;h2 className="text-2xl font-light text-slate-900 italic tracking-widest uppercase"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{newEntry.campaignId === 'new' ? 'New Campaign' : 'Add Tool to Campaign'}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button onClick={() =&gt; setIsAddModalOpen(false)} className="p-2 hover:bg-slate-100 rounded-full transition-colors"&gt;&lt;X className="text-slate-400" /&gt;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;form onSubmit={handleAddArchive} className="space-y-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="space-y-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;label className="text-sm font-medium text-slate-600"&gt;<span class="s2">投稿先キャンペーン</span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="grid grid-cols-2 gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;button type="button" onClick={() =&gt; setNewEntry({...newEntry, campaignId: 'new'})} className={`p-3 text-xs font-medium rounded-2xl border-2 transition-all ${newEntry.campaignId === 'new' ? 'border-indigo-600 bg-indigo-50 text-indigo-600' : 'border-slate-100 bg-white hover:border-slate-200'}`}&gt;<span class="s2">新規作成</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>{campaigns.map(c =&gt; &lt;button key={c.id} type="button" onClick={() =&gt; setNewEntry({...newEntry, campaignId: c.id})} className={`p-3 text-xs font-medium rounded-2xl border-2 truncate transition-all ${newEntry.campaignId === c.id ? 'border-indigo-600 bg-indigo-50 text-indigo-600' : 'border-slate-100 bg-white hover:border-slate-200'}`}&gt;{c.title}&lt;/button&gt;)}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{newEntry.campaignId === "new" &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="p-4 bg-indigo-50/50 rounded-2xl space-y-4 border border-indigo-100"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;input required className="w-full px-4 py-2 border rounded-xl font-light" placeholder="<span class="s2">新規キャンペーン名</span>" value={newEntry.newCampaignTitle} onChange={e =&gt; setNewEntry({...newEntry, newCampaignTitle: e.target.value})} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className="space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label className="text-[10px] font-medium text-slate-400 ml-1"&gt;<span class="s2">制作開始月</span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;input type="month" required className="w-full px-4 py-2 border rounded-xl font-light" value={newEntry.newCampaignDate} onChange={e =&gt; setNewEntry({...newEntry, newCampaignDate: e.target.value})} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div onClick={() =&gt; fileInputRef.current?.click()} className={`border-2 border-dashed rounded-3xl h-40 flex flex-col items-center justify-center cursor-pointer transition-all ${newEntry.imageUrl ? 'bg-indigo-50 border-indigo-200' : 'bg-slate-50 border-slate-200 hover:border-indigo-300'}`}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{newEntry.imageUrl ? &lt;img src={newEntry.imageUrl} className="h-full w-full object-contain p-2" alt="Preview" /&gt; : &lt;div className="text-center"&gt;&lt;Upload className="w-8 h-8 text-slate-300 mx-auto mb-2" /&gt;&lt;p className="text-[10px] font-medium text-slate-400"&gt;DESIGN UPLOAD&lt;/p&gt;&lt;/div&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input type="file" accept="image/*" ref={fileInputRef} className="hidden" onChange={handleImageChange} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="space-y-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="grid grid-cols-2 gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className="space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label className="text-[10px] font-medium text-slate-400 ml-1"&gt;TYPE&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;select className="w-full px-4 py-2 border rounded-xl font-light" value={newEntry.toolType} onChange={e =&gt; setNewEntry({...newEntry, toolType: e.target.value})}&gt;&lt;option value="DTP"&gt;DTP&lt;/option&gt;&lt;option value="WEB"&gt;WEB&lt;/option&gt;&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className="space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label className="text-[10px] font-medium text-slate-400 ml-1"&gt;TOOL NAME&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;select className="w-full px-4 py-2 border rounded-xl font-light" value={newEntry.toolName} onChange={e =&gt; setNewEntry({...newEntry, toolName: e.target.value})}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>{TOOL_NAME_OPTIONS.map(opt =&gt; &lt;option key={opt} value={opt}&gt;{opt}&lt;/option&gt;)}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{(newEntry.toolName === "<span class="s2">その他（自由入力）</span>" || isOtherToolName) &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;input required className="w-full px-4 py-2 border-2 border-indigo-500 rounded-xl font-light" placeholder="<span class="s2">具体的なツール名を入力</span>" value={newEntry.customToolName} onChange={e =&gt; setNewEntry({...newEntry, customToolName: e.target.value})} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="space-y-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="flex items-center justify-between px-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label className="text-sm font-medium text-slate-600"&gt;<span class="s2">メモ</span> / <span class="s2">コンセプト</span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;button type="button" onClick={generateAIConcept} disabled={isGeneratingConcept} className="text-[10px] font-medium text-indigo-600 flex items-center gap-1 hover:text-indigo-800 transition-colors"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{isGeneratingConcept ? &lt;RefreshCw className="w-3 h-3 animate-spin" /&gt; : &lt;Sparkles className="w-3 h-3" /&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>AI<span class="s2">でコンセプト案を作成</span> <span class="s3">✨</span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;textarea className="w-full px-4 py-3 border rounded-xl h-24 text-sm leading-relaxed font-light" placeholder="<span class="s2">制作の意図やターゲットなどを記入してください。</span>" value={newEntry.description} onChange={e =&gt; setNewEntry({...newEntry, description: e.target.value})} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button type="submit" disabled={!newEntry.imageUrl} className={`w-full py-4 rounded-2xl font-medium transition-all ${newEntry.imageUrl ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg active:scale-[0.98]' : 'bg-slate-100 text-slate-400'}`}&gt;<span class="s2">保存する</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/form&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">export default App;</p>
+</body>
+</html>
